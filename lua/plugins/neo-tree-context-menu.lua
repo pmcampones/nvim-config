@@ -211,7 +211,11 @@ local function current_file()
   return { type = "file", path = vim.api.nvim_buf_get_name(0) }
 end
 _G.IdeEditorGit = function(action)
-  require("ide.commit")[action](current_file())
+  local file = current_file()
+  -- scheduled: run from the menu itself, a confirm prompt (Rollback) only shows after the next key
+  vim.schedule(function()
+    require("ide.commit")[action](file)
+  end)
 end
 pcall(vim.cmd.aunmenu, "PopUp.Show\\ Git\\ Diff")
 pcall(vim.cmd.aunmenu, "PopUp.Rollback\\ to\\ Last\\ Commit…")
@@ -252,7 +256,10 @@ end
 _G.NeotreeContextGit = function(action)
   local node = target_state and target_state.tree:get_node()
   if node and node.type ~= "message" then
-    require("ide.commit")[action](node)
+    -- scheduled: run from the menu itself, a confirm prompt (Rollback) only shows after the next key
+    vim.schedule(function()
+      require("ide.commit")[action](node)
+    end)
   end
 end
 
